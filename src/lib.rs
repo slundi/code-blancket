@@ -23,6 +23,7 @@ mod filter;
 mod format;
 mod model;
 mod path;
+mod summary;
 
 pub use config::Config;
 pub use error::Error;
@@ -32,3 +33,4 @@ pub use model::{
     BranchCounts, BranchId, Counter, FileCoverage, Function, LineBranches, Report, Summary,
 };
 pub use path::{PathNormalizer, normalize};
+pub use summary::SummaryFormat;

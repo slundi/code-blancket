@@ -146,6 +146,7 @@ src/
 ├── filter.rs        # selection of files by glob patterns
 ├── model.rs         # intermediate representation: Report, FileCoverage, merge, totals
 ├── path.rs          # path normalization
+├── summary.rs       # SummaryFormat: totals as text, Markdown or JSON
 └── format/
     ├── mod.rs       # Format / OutputFormat: detection and dispatch
     ├── xml.rs       # helpers shared by the XML formats (quick-xml)

@@ -25,6 +25,7 @@ Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
 - Merges reports of different formats and languages into one
 - Normalizes paths, so that a file has the same name whatever the tool or the machine
 - Includes or excludes files with glob patterns
+- Prints the totals of each file as text, Markdown or JSON
 - Computes totals from the detailed records instead of trusting the ones in the reports
 
 ## Installation
@@ -69,8 +70,9 @@ code-blancket merge -o merged.info lcov.info target/site/jacoco/jacoco.xml slipc
 # Convert a report
 code-blancket convert --to cobertura -o cobertura.xml lcov.info
 
-# Print the totals
+# Print the totals of each file, as text or as a Markdown table
 code-blancket summary lcov.info
+code-blancket summary --to markdown -o coverage.md lcov.info
 
 # Leave some files out
 code-blancket merge --exclude vendor --exclude '**/*_test.py' -o merged.info lcov.info

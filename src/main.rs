@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use std::{env, fs};
 
 use bpaf::{OptionParser, Parser, construct, long, positional};
-use code_blancket::{Config, Counter, Format, OutputFormat, Report, Summary, normalize};
+use code_blancket::{Config, Format, OutputFormat, Report, SummaryFormat, normalize};
 
 const CONFIG_FILE: &str = "code-blancket.toml";
 
@@ -25,6 +25,8 @@ enum Command {
         input: Input,
     },
     Summary {
+        to: SummaryFormat,
+        output: Option<PathBuf>,
         input: Input,
     },
 }
@@ -70,28 +72,38 @@ fn input() -> impl Parser<Input> {
     })
 }
 
+fn output() -> impl Parser<Option<PathBuf>> {
+    long("output")
+        .short('o')
+        .help("Output file [default: standard output]")
+        .argument::<PathBuf>("FILE")
+        .optional()
+}
+
 fn options() -> OptionParser<Command> {
     let to = long("to")
         .short('t')
         .help("Format of the output: lcov or cobertura [default: lcov]")
         .argument::<OutputFormat>("FORMAT")
         .fallback(OutputFormat::Lcov);
-    let output = long("output")
-        .short('o')
-        .help("Output file [default: standard output]")
-        .argument::<PathBuf>("FILE")
-        .optional();
+    let output_ = output();
     let input_ = input();
-    let merge = construct!(Command::Merge { to, output, input(input_) })
+    let merge = construct!(Command::Merge { to, output(output_), input(input_) })
         .to_options()
         .descr("Merge reports of any format into one; with a single report, convert it")
         .command("merge")
         .long("convert");
 
+    let to = long("to")
+        .short('t')
+        .help("Format of the output: text, markdown or json [default: text]")
+        .argument::<SummaryFormat>("FORMAT")
+        .fallback(SummaryFormat::Text);
+    let output_ = output();
     let input_ = input();
-    let summary = construct!(Command::Summary { input(input_) })
+    let summary = construct!(Command::Summary { to, output(output_), input(input_) })
         .to_options()
-        .descr("Print the totals of the merged reports")
+        .descr("Print the totals of each file and of the merged reports")
         .command("summary");
 
     construct!([merge, summary])
@@ -144,31 +156,13 @@ fn load(input: &Input) -> Result<Report, String> {
     Ok(report)
 }
 
-fn format_summary(summary: &Summary) -> String {
-    let line = |name: &str, counter: Counter| {
-        let percent = counter
-            .ratio()
-            .map_or_else(|| "-".to_owned(), |r| format!("{:.2}%", r * 100.0));
-        format!(
-            "{name:<10}{percent:>8} ({}/{})\n",
-            counter.covered, counter.total
-        )
-    };
-    line("lines", summary.lines)
-        + &line("functions", summary.functions)
-        + &line("branches", summary.branches)
-}
-
 fn run(command: Command) -> Result<(), String> {
-    let (content, output) = match command {
-        Command::Merge { to, output, input } => {
-            let mut content = Vec::new();
-            to.write(&load(&input)?, &mut content)
-                .map_err(|e| e.to_string())?;
-            (content, output)
-        }
-        Command::Summary { input } => (format_summary(&load(&input)?.summary()).into_bytes(), None),
+    let mut content = Vec::new();
+    let (written, output) = match command {
+        Command::Merge { to, output, input } => (to.write(&load(&input)?, &mut content), output),
+        Command::Summary { to, output, input } => (to.write(&load(&input)?, &mut content), output),
     };
+    written.map_err(|e| e.to_string())?;
     match output {
         Some(path) => fs::write(&path, content).map_err(|e| format!("{}: {e}", path.display())),
         None => io::stdout()

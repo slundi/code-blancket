@@ -137,3 +137,24 @@ fn test_empty_pattern_is_rejected() {
             .success()
     );
 }
+
+#[test]
+fn test_summary_lists_each_file() {
+    let args = |to| [&["summary", "--to", to], ALL.as_slice()].concat();
+    let text = stdout(&[&["summary"], ALL.as_slice()].concat());
+    assert_eq!(text, stdout(&args("text")));
+    for path in ["app/util.py", "java/src/com/acme/Foo.java", "web/main.js"] {
+        for output in [&text, &stdout(&args("markdown")), &stdout(&args("json"))] {
+            assert!(output.contains(path), "{output}");
+        }
+    }
+}
+
+#[test]
+fn test_summary_writes_output_file() {
+    let output = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("summary.md");
+    let output = output.to_str().unwrap();
+    let args = ["summary", "-t", "markdown", "web.info"];
+    assert_eq!(stdout(&[&args[..], &["-o", output]].concat()), "");
+    assert_eq!(fs::read_to_string(output).unwrap(), stdout(&args));
+}

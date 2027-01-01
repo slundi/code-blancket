@@ -19,6 +19,7 @@
 - [x] `merge` / `convert` and `summary` commands
 - [x] Configuration file: strip and remap paths
 - [x] Include / exclude files
+- [x] Totals of each file in `summary`, as text, Markdown or JSON
 
 ## 3 Library
 

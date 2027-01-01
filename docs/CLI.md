@@ -2,10 +2,10 @@
 
 ## Commands
 
-| Command             | Description                                                      |
-| ------------------- | ---------------------------------------------------------------- |
-| `merge REPORT...`   | Merge reports of any format into one (alias: `convert`)          |
-| `summary REPORT...` | Print the line, function and branch totals of the merged reports |
+| Command             | Description                                                                       |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `merge REPORT...`   | Merge reports of any format into one (alias: `convert`)                           |
+| `summary REPORT...` | Print the line, function and branch totals of each file and of the merged reports |
 
 | Option                 | Commands | Description                                                     |
 | ---------------------- | -------- | --------------------------------------------------------------- |
@@ -13,8 +13,11 @@
 | `-c`, `--config FILE`  | both     | Configuration, `code-blancket.toml` by default if it exists     |
 | `-i`, `--include GLOB` | both     | Keep only the files that match, can be repeated                 |
 | `-x`, `--exclude GLOB` | both     | Drop the files that match, can be repeated                      |
-| `-t`, `--to FORMAT`    | `merge`  | Output format, `lcov` by default                                |
-| `-o`, `--output FILE`  | `merge`  | Output file, standard output by default                         |
+| `-t`, `--to FORMAT`    | both     | Output format, see below                                        |
+| `-o`, `--output FILE`  | both     | Output file, standard output by default                         |
+
+`merge` writes `lcov` (default) or `cobertura`. `summary` writes `text` (default), `markdown` or
+`json`, see [Summary](#summary).
 
 ## Formats
 
@@ -82,3 +85,30 @@ exclude = ["web/vendor", "**/*_test.py"]
 - Case matters, and any other character is literal, including `[` and `{`.
 - Quote patterns in a shell, otherwise it may expand them itself.
 - A warning is printed when no file is left.
+
+## Summary
+
+Files are sorted by path and followed by the total. `-` means that there is nothing to cover, or that
+the report does not have this information.
+
+`--to markdown` writes a table, for instance for a comment on a pull request. `--to json` is meant
+for scripts:
+
+```json
+{
+  "total": {
+    "lines": { "covered": 2, "total": 3, "percent": 66.66666666666667 },
+    "functions": { "covered": 1, "total": 1, "percent": 100.0 },
+    "branches": { "covered": 0, "total": 0, "percent": null }
+  },
+  "files": {
+    "src/a.rs": {
+      "lines": { "covered": 2, "total": 3, "percent": 66.66666666666667 },
+      "functions": { "covered": 1, "total": 1, "percent": 100.0 },
+      "branches": { "covered": 0, "total": 0, "percent": null }
+    }
+  }
+}
+```
+
+`percent` is not rounded, and is `null` when `total` is 0.
