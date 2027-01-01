@@ -1,27 +1,13 @@
-<!--
-  SETUP CHECKLIST — visible only in your editor, not in the rendered README.
-  Complete these before publishing:
+# code-blancket
 
-  [ ] Replace every MY_PROJECT with your project name
-  [ ] Replace YOUR_USERNAME with your Codeberg username
-  [ ] Fill in SHORT DESCRIPTION (one sentence, shown in search results)
-  [ ] Choose a licence: keep the matching LICENSE-* and delete the other,
-      then update Cargo.toml and the badge below
-  [ ] Enable Woodpecker CI on Codeberg to activate the CI badge
-  [ ] Uncomment the crates.io and docs.rs badges if you publish to crates.io
-  [ ] Fill in the Features, Installation, and Usage sections
--->
+[![CI](https://ci.codeberg.org/api/badges/slundi/code-blancket/status.svg)](https://ci.codeberg.org/slundi/code-blancket)
 
-# MY_PROJECT
-
-[![CI](https://ci.codeberg.org/api/badges/YOUR_USERNAME/MY_PROJECT/status.svg)](https://ci.codeberg.org/YOUR_USERNAME/MY_PROJECT)
-
-<!-- [![crates.io](https://img.shields.io/crates/v/MY_PROJECT.svg)](https://crates.io/crates/MY_PROJECT) -->
-<!-- [![docs.rs](https://docs.rs/MY_PROJECT/badge.svg)](https://docs.rs/MY_PROJECT) -->
+<!-- [![crates.io](https://img.shields.io/crates/v/code-blancket.svg)](https://crates.io/crates/code-blancket) -->
+<!-- [![docs.rs](https://docs.rs/code-blancket/badge.svg)](https://docs.rs/code-blancket) -->
 
 [![License](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg)](#license)
 
-SHORT DESCRIPTION
+Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
 
 ## Table of Contents
 
@@ -34,58 +20,59 @@ SHORT DESCRIPTION
 
 ## Features
 
-- FEATURE 1
-- FEATURE 2
+- Reads LCOV, Cobertura, JaCoCo and Slipcover reports (and the JSON of coverage.py), detecting the format
+- Writes LCOV and Cobertura
+- Merges reports of different formats and languages into one
+- Normalizes paths, so that a file has the same name whatever the tool or the machine
+- Computes totals from the detailed records instead of trusting the ones in the reports
 
 ## Installation
 
 ### Pre-built binaries
 
 Download the latest binary for your platform from the
-[releases page](https://codeberg.org/YOUR_USERNAME/MY_PROJECT/releases).
+[releases page](https://codeberg.org/slundi/code-blancket/releases).
 
 ### From crates.io
 
 ```sh
-cargo install MY_PROJECT
+cargo install code-blancket
 ```
 
 ### With Nix
 
 ```sh
-nix run codeberg:YOUR_USERNAME/MY_PROJECT
+nix run codeberg:slundi/code-blancket
 ```
 
 Or add it permanently to your NixOS configuration or home-manager:
 
 ```nix
-inputs.MY_PROJECT.url = "git+https://codeberg.org/YOUR_USERNAME/MY_PROJECT.git";
+inputs.code-blancket.url = "git+https://codeberg.org/slundi/code-blancket.git";
 ```
 
 ### From source
 
 ```sh
-git clone https://codeberg.org/YOUR_USERNAME/MY_PROJECT.git
-cd MY_PROJECT
+git clone https://codeberg.org/slundi/code-blancket.git
+cd code-blancket
 cargo install --path .
 ```
 
 ## Usage
 
 ```sh
-MY_PROJECT --help
+# Merge reports into one LCOV file
+code-blancket merge -o merged.info lcov.info target/site/jacoco/jacoco.xml slipcover.json
+
+# Convert a report
+code-blancket convert --to cobertura -o cobertura.xml lcov.info
+
+# Print the totals
+code-blancket summary lcov.info
 ```
 
-<!-- Add concrete usage examples here, e.g.:
-
-```sh
-# Example 1
-MY_PROJECT do-something --flag value
-
-# Example 2
-MY_PROJECT other-command
-```
--->
+See [docs/CLI.md](docs/CLI.md) for the options, the configuration file and the limits of each format.
 
 ## Contributing
 

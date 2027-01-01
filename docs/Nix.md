@@ -113,13 +113,13 @@ Since you already have a `flake.nix` that defines `packages.default`, other user
 2. **Run remotely**: Anyone can now run your binary without installing anything:
 
 ```bash
-nix run git+https://codeberg.org/YOUR_USERNAME/MY_PROJECT.git
+nix run git+https://codeberg.org/slundi/code-blancket.git
 ```
 
 3. **Add as an input**: Other Nix users can add your project to their own flakes:
 
 ```nix
-inputs.my-rust-app.url = "git+https://codeberg.org/YOUR_USERNAME/MY_PROJECT.git";
+inputs.my-rust-app.url = "git+https://codeberg.org/slundi/code-blancket.git";
 ```
 
 ### Option B: Submitting to nixpkgs (The Official Way)
@@ -131,13 +131,13 @@ To get your package into the official NixOS/nixpkgs repository (so users can do 
 
 ```nix
 # Example snippet for nixpkgs
-MY_PROJECT = rustPlatform.buildRustPackage {
-    pname = "MY_PROJECT";
+code-blancket = rustPlatform.buildRustPackage {
+    pname = "code-blancket";
     version = "0.1.0";
     src = fetchFromGitea {
       domain = "codeberg.org";
-      owner = "YOUR_USERNAME";
-      repo = "MY_PROJECT";
+      owner = "slundi";
+      repo = "code-blancket";
       rev = "v0.1.0";
       hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
     };

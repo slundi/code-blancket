@@ -1,0 +1,3 @@
+[paths]
+strip = ["/app", 'C:\ci\project']
+remap = [{ from = "com/acme", to = "java/src/com/acme" }]

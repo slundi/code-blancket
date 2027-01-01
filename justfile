@@ -1,5 +1,5 @@
 # --- Release settings (used by release.just) ---
-binary_name := "MY_PROJECT" # Change this to your project name: main binary + Docker entrypoint
+binary_name := "code-blancket" # Change this to your project name: main binary + Docker entrypoint
 owner := "slundi"
 
 # Prefix of the release archives and image name

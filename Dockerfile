@@ -1,8 +1,8 @@
-# Distroless multi-arch image for MY_PROJECT.
+# Distroless multi-arch image for code-blancket.
 #
 # Built from pre-compiled static MUSL binaries (not from source), so the build
 # is fast and the image stays tiny. The build context is dist/docker/, which
-# `just docker-context VERSION` fills with `MY_PROJECT-linux-$TARGETARCH`
+# `just docker-context VERSION` fills with `code-blancket-linux-$TARGETARCH`
 # (amd64, arm64, arm) taken from dist/ or the GitHub release.
 #
 # There is no RUN step, so foreign platforms build without QEMU emulation.
@@ -16,7 +16,7 @@
 FROM gcr.io/distroless/static-debian12:nonroot
 
 ARG TARGETARCH
-COPY MY_PROJECT-linux-${TARGETARCH} /usr/local/bin/MY_PROJECT
+COPY code-blancket-linux-${TARGETARCH} /usr/local/bin/code-blancket
 
 USER nonroot:nonroot
-ENTRYPOINT ["/usr/local/bin/MY_PROJECT"]
+ENTRYPOINT ["/usr/local/bin/code-blancket"]
