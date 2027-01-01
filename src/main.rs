@@ -6,13 +6,15 @@ use std::process::ExitCode;
 use std::{env, fs};
 
 use bpaf::{OptionParser, Parser, construct, long, positional};
-use code_blancket::{Config, Counter, Format, OutputFormat, Report, Summary};
+use code_blancket::{Config, Counter, Format, OutputFormat, Report, Summary, normalize};
 
 const CONFIG_FILE: &str = "code-blancket.toml";
 
 struct Input {
     config: Option<PathBuf>,
     from: Option<Format>,
+    include: Vec<String>,
+    exclude: Vec<String>,
     files: Vec<PathBuf>,
 }
 
@@ -27,6 +29,18 @@ enum Command {
     },
 }
 
+fn pattern(name: &'static str, short: char, help: &'static str) -> impl Parser<Vec<String>> {
+    long(name)
+        .short(short)
+        .help(help)
+        .argument::<String>("GLOB")
+        .guard(
+            |pattern| !normalize(pattern).is_empty(),
+            "a pattern must name a file or a directory",
+        )
+        .many()
+}
+
 fn input() -> impl Parser<Input> {
     let config = long("config")
         .short('c')
@@ -38,12 +52,20 @@ fn input() -> impl Parser<Input> {
         .help("Format of the inputs: lcov, cobertura, jacoco or slipcover [default: detected]")
         .argument::<Format>("FORMAT")
         .optional();
+    let include = pattern(
+        "include",
+        'i',
+        "Keep only the files that match; can be repeated",
+    );
+    let exclude = pattern("exclude", 'x', "Drop the files that match; can be repeated");
     let files = positional::<PathBuf>("REPORT")
         .help("Coverage reports")
         .some("at least one report is required");
     construct!(Input {
         config,
         from,
+        include,
+        exclude,
         files
     })
 }
@@ -94,7 +116,16 @@ fn load_config(path: Option<&Path>) -> Result<Config, String> {
 }
 
 fn load(input: &Input) -> Result<Report, String> {
-    let mut paths = load_config(input.config.as_deref())?.paths;
+    let Config {
+        mut paths,
+        files: mut filter,
+    } = load_config(input.config.as_deref())?;
+    for pattern in &input.include {
+        filter.include(pattern);
+    }
+    for pattern in &input.exclude {
+        filter.exclude(pattern);
+    }
     let root = env::current_dir().map_err(|e| format!("current directory: {e}"))?;
     paths.strip(&root.to_string_lossy());
 
@@ -103,6 +134,12 @@ fn load(input: &Input) -> Result<Report, String> {
         let parsed = Format::parse_bytes(&read(file)?, input.from)
             .map_err(|e| format!("{}: {e}", file.display()))?;
         report.merge(parsed.map_paths(|path| paths.apply(path)));
+    }
+
+    let was_empty = report.files.is_empty();
+    report.files.retain(|path, _| filter.keeps(path));
+    if report.files.is_empty() && !was_empty {
+        eprintln!("warning: every file is excluded, check the include and exclude patterns");
     }
     Ok(report)
 }

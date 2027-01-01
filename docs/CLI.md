@@ -7,12 +7,14 @@
 | `merge REPORT...`   | Merge reports of any format into one (alias: `convert`)          |
 | `summary REPORT...` | Print the line, function and branch totals of the merged reports |
 
-| Option                | Commands | Description                                                     |
-| --------------------- | -------- | --------------------------------------------------------------- |
-| `-f`, `--from FORMAT` | both     | Format of all the inputs, detected from their content if absent |
-| `-c`, `--config FILE` | both     | Configuration, `code-blancket.toml` by default if it exists     |
-| `-t`, `--to FORMAT`   | `merge`  | Output format, `lcov` by default                                |
-| `-o`, `--output FILE` | `merge`  | Output file, standard output by default                         |
+| Option                 | Commands | Description                                                     |
+| ---------------------- | -------- | --------------------------------------------------------------- |
+| `-f`, `--from FORMAT`  | both     | Format of all the inputs, detected from their content if absent |
+| `-c`, `--config FILE`  | both     | Configuration, `code-blancket.toml` by default if it exists     |
+| `-i`, `--include GLOB` | both     | Keep only the files that match, can be repeated                 |
+| `-x`, `--exclude GLOB` | both     | Drop the files that match, can be repeated                      |
+| `-t`, `--to FORMAT`    | `merge`  | Output format, `lcov` by default                                |
+| `-o`, `--output FILE`  | `merge`  | Output file, standard output by default                         |
 
 ## Formats
 
@@ -53,3 +55,30 @@ strip = ["/app", 'C:\ci\project']
 # JaCoCo only knows packages, not source directories
 remap = [{ from = "com/acme", to = "src/main/java/com/acme" }]
 ```
+
+## Files
+
+Files can be selected with glob patterns, in the configuration or with `--include` and `--exclude`.
+Patterns of the command line are added to those of the configuration.
+
+```toml
+# code-blancket.toml
+[files]
+# Everything is included by default
+include = ["src", "web"]
+# Wins over include
+exclude = ["web/vendor", "**/*_test.py"]
+```
+
+| Pattern | Matches                              |
+| ------- | ------------------------------------ |
+| `*`     | Any characters except `/`            |
+| `?`     | One character except `/`             |
+| `**`    | Any number of directories, even none |
+
+- Patterns apply to the rewritten paths, the ones found in the output.
+- They start at the root of the project: `*.py` does not match `src/a.py`, but `**/*.py` does.
+- A pattern that matches a directory selects all its content, so `src/*` also selects `src/a/b.py`.
+- Case matters, and any other character is literal, including `[` and `{`.
+- Quote patterns in a shell, otherwise it may expand them itself.
+- A warning is printed when no file is left.

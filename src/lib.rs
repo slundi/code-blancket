@@ -19,12 +19,14 @@
 
 mod config;
 mod error;
+mod filter;
 mod format;
 mod model;
 mod path;
 
 pub use config::Config;
 pub use error::Error;
+pub use filter::PathFilter;
 pub use format::{Format, OutputFormat};
 pub use model::{
     BranchCounts, BranchId, Counter, FileCoverage, Function, LineBranches, Report, Summary,

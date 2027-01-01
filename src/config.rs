@@ -4,13 +4,15 @@ use toml_span::de_helpers::TableHelper;
 use toml_span::{DeserError, Deserialize, Error as TomlError, ErrorKind, Spanned, Value};
 
 use crate::error::line_at;
-use crate::{Error, PathNormalizer};
+use crate::{Error, PathFilter, PathNormalizer};
 
 /// Content of `code-blancket.toml`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Config {
     /// Rules of the `[paths]` table.
     pub paths: PathNormalizer,
+    /// Rules of the `[files]` table, applied to the rewritten paths.
+    pub files: PathFilter,
 }
 
 impl Config {
@@ -52,9 +54,11 @@ impl<'de> Deserialize<'de> for Config {
     fn deserialize(value: &mut Value<'de>) -> Result<Self, DeserError> {
         let mut table = TableHelper::new(value)?;
         let paths = table.optional::<Paths>("paths");
+        let files = table.optional::<Files>("files");
         table.finalize(None)?;
         Ok(Self {
             paths: paths.map(|p| p.0).unwrap_or_default(),
+            files: files.map(|f| f.0).unwrap_or_default(),
         })
     }
 }
@@ -76,6 +80,39 @@ impl<'de> Deserialize<'de> for Paths {
             paths.remap(&rule.from, &rule.to);
         }
         Ok(Self(paths))
+    }
+}
+
+struct Files(PathFilter);
+
+impl<'de> Deserialize<'de> for Files {
+    fn deserialize(value: &mut Value<'de>) -> Result<Self, DeserError> {
+        let mut table = TableHelper::new(value)?;
+        let include = table.optional::<Vec<Pattern>>("include");
+        let exclude = table.optional::<Vec<Pattern>>("exclude");
+        table.finalize(None)?;
+
+        let mut files = PathFilter::default();
+        for pattern in include.unwrap_or_default() {
+            files.include(&pattern.0);
+        }
+        for pattern in exclude.unwrap_or_default() {
+            files.exclude(&pattern.0);
+        }
+        Ok(Self(files))
+    }
+}
+
+struct Pattern(String);
+
+impl<'de> Deserialize<'de> for Pattern {
+    fn deserialize(value: &mut Value<'de>) -> Result<Self, DeserError> {
+        let Spanned { value, span } = Spanned::<String>::deserialize(value)?;
+        if crate::normalize(&value).is_empty() {
+            let kind = ErrorKind::Custom("a pattern must name a file or a directory".into());
+            return Err(TomlError::from((kind, span)).into());
+        }
+        Ok(Self(value))
     }
 }
 
@@ -115,6 +152,29 @@ mod tests {
         )
         .unwrap();
         assert_eq!(config.paths.apply("/app/com/A.java"), "java/com/A.java");
+    }
+
+    #[test]
+    fn test_parse_reads_include_and_exclude() {
+        let config =
+            Config::parse("[files]\ninclude = [\"src\"]\nexclude = [\"**/*.gen.js\"]").unwrap();
+        assert!(config.files.keeps("src/a.js"));
+        assert!(!config.files.keeps("src/a.gen.js"));
+        assert!(!config.files.keeps("lib/a.js"));
+    }
+
+    #[test]
+    fn test_parse_invalid_files_returns_line() {
+        for (input, expected) in [
+            ("[files]\nexcludes = []", 2),
+            ("[files]\n\nexclude = [\"a\", 1]", 3),
+            ("[files]\ninclude = [\n\"a\",\n\"\"]", 4),
+        ] {
+            let Err(Error::Config { line, .. }) = Config::parse(input) else {
+                panic!("{input:?} should be rejected");
+            };
+            assert_eq!(line, Some(expected), "{input:?}");
+        }
     }
 
     #[test]

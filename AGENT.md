@@ -143,6 +143,7 @@ src/
 ├── main.rs          # command line (bpaf)
 ├── config.rs        # code-blancket.toml (toml-span)
 ├── error.rs         # error type (thiserror)
+├── filter.rs        # selection of files by glob patterns
 ├── model.rs         # intermediate representation: Report, FileCoverage, merge, totals
 ├── path.rs          # path normalization
 └── format/

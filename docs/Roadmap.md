@@ -18,7 +18,7 @@
 
 - [x] `merge` / `convert` and `summary` commands
 - [x] Configuration file: strip and remap paths
-- [ ] Include / exclude files
+- [x] Include / exclude files
 
 ## 3 Library
 

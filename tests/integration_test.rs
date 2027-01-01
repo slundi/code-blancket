@@ -81,3 +81,59 @@ fn test_invalid_report_fails_with_its_name() {
         "{message}"
     );
 }
+
+/// Paths of the files left after merging all the fixtures.
+fn merged_paths(options: &[&str]) -> Vec<String> {
+    let merged = stdout(&[&["merge"], options, ALL.as_slice()].concat());
+    let report = Format::Lcov.parse(&merged).unwrap();
+    report.files.into_keys().collect()
+}
+
+#[test]
+fn test_include_and_exclude_match_rewritten_paths() {
+    // The JaCoCo report only knows `com/acme`.
+    assert_eq!(
+        merged_paths(&["--include", "java/src"]),
+        ["java/src/com/acme/Foo.java"]
+    );
+    assert_eq!(
+        merged_paths(&["-x", "**/*.java", "-x", "web"]),
+        ["app/util.py"]
+    );
+    assert_eq!(
+        merged_paths(&["-i", "app", "-i", "web", "-x", "app"]),
+        ["web/main.js"]
+    );
+}
+
+#[test]
+fn test_options_are_added_to_configured_patterns() {
+    let config = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("files.toml");
+    fs::write(
+        &config,
+        "[paths]\nstrip = ['/app', 'C:\\ci\\project']\n[files]\nexclude = ['web']\n",
+    )
+    .unwrap();
+    let config = config.to_str().unwrap();
+    assert_eq!(
+        merged_paths(&["--config", config, "--exclude", "com"]),
+        ["app/util.py"]
+    );
+}
+
+#[test]
+fn test_excluding_everything_warns() {
+    let output = run(&["summary", "--include", "typo", "web.info"]);
+    assert!(output.status.success());
+    let message = String::from_utf8(output.stderr).unwrap();
+    assert!(message.starts_with("warning: "), "{message}");
+}
+
+#[test]
+fn test_empty_pattern_is_rejected() {
+    assert!(
+        !run(&["summary", "--exclude", "", "web.info"])
+            .status
+            .success()
+    );
+}
