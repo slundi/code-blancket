@@ -1,14 +1,15 @@
 //! Error type shared by the whole library.
 
-use std::fmt;
+use thiserror::Error;
 
 use crate::Format;
 
 /// Anything that can go wrong while reading a report or a configuration file.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
 #[non_exhaustive]
 pub enum Error {
     /// A report does not respect its format.
+    #[error("invalid {}{}: {message}", .format.name(), at_line(*.line))]
     Parse {
         /// Format the report was parsed as.
         format: Format,
@@ -18,6 +19,7 @@ pub enum Error {
         message: String,
     },
     /// The configuration file is invalid.
+    #[error("invalid configuration{}: {message}", at_line(*.line))]
     Config {
         /// 1-based line where the problem was found, when known.
         line: Option<usize>,
@@ -25,45 +27,26 @@ pub enum Error {
         message: String,
     },
     /// The format name is unknown.
+    #[error("unknown format `{0}`")]
     UnknownFormat(String),
     /// The format cannot be guessed from the content.
+    #[error("cannot detect the report format, specify it explicitly")]
     UndetectedFormat,
     /// The input is a coverage.py SQLite database.
+    #[error(
+        "coverage.py databases do not list the lines that were missed; \
+         export them first with `coverage lcov`, `coverage xml` or `coverage json`"
+    )]
     CoverageDatabase,
     /// The input is not valid UTF-8.
+    #[error("the report is not valid UTF-8")]
     NotUtf8,
 }
 
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (what, line, message) = match self {
-            Self::Parse {
-                format,
-                line,
-                message,
-            } => (format.name(), line, message),
-            Self::Config { line, message } => ("configuration", line, message),
-            Self::UnknownFormat(name) => return write!(f, "unknown format `{name}`"),
-            Self::UndetectedFormat => {
-                return f.write_str("cannot detect the report format, specify it explicitly");
-            }
-            Self::CoverageDatabase => {
-                return f.write_str(
-                    "coverage.py databases do not list the lines that were missed; \
-                     export them first with `coverage lcov`, `coverage xml` or `coverage json`",
-                );
-            }
-            Self::NotUtf8 => return f.write_str("the report is not valid UTF-8"),
-        };
-        write!(f, "invalid {what}")?;
-        if let Some(line) = line {
-            write!(f, " at line {line}")?;
-        }
-        write!(f, ": {message}")
-    }
+/// Location part of a message, empty when the line is unknown.
+fn at_line(line: Option<usize>) -> String {
+    line.map_or_else(String::new, |line| format!(" at line {line}"))
 }
-
-impl std::error::Error for Error {}
 
 /// Converts a byte offset into a 1-based line number.
 pub(crate) fn line_at(input: &str, offset: usize) -> usize {
@@ -86,6 +69,30 @@ mod tests {
             message: "oops".into(),
         };
         assert_eq!(error.to_string(), "invalid lcov at line 3: oops");
+    }
+
+    #[test]
+    fn test_display_without_line_omits_location() {
+        let error = Error::Config {
+            line: None,
+            message: "oops".into(),
+        };
+        assert_eq!(error.to_string(), "invalid configuration: oops");
+    }
+
+    #[test]
+    fn test_display_coverage_database_is_a_single_line() {
+        assert_eq!(
+            Error::CoverageDatabase.to_string(),
+            "coverage.py databases do not list the lines that were missed; \
+             export them first with `coverage lcov`, `coverage xml` or `coverage json`"
+        );
+    }
+
+    #[test]
+    fn test_display_unknown_format_mentions_name() {
+        let error = Error::UnknownFormat("foo".into());
+        assert_eq!(error.to_string(), "unknown format `foo`");
     }
 
     #[test]

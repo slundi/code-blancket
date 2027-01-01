@@ -108,7 +108,7 @@ Recipes that cross-compile enter the release shell (`nix develop .#release`) on 
 
 ### Error handling
 
-- Library errors are variants of `Error` (`src/error.rs`), implemented with `std` only
+- Library errors are variants of `Error` (`src/error.rs`), derived with `thiserror`
 - The binary turns them into messages prefixed with the file name
 - Always use `?` to propagate; never silently discard errors with `let _ =`
 
@@ -142,7 +142,7 @@ src/
 ├── lib.rs           # re-exports only; no logic here
 ├── main.rs          # command line (bpaf)
 ├── config.rs        # code-blancket.toml (toml-span)
-├── error.rs         # error type
+├── error.rs         # error type (thiserror)
 ├── model.rs         # intermediate representation: Report, FileCoverage, merge, totals
 ├── path.rs          # path normalization
 └── format/
