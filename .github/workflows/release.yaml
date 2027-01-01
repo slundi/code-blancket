@@ -16,8 +16,8 @@ on:
 env:
   CARGO_TERM_COLOR: always
   # Same as `release_name` and `binaries` in the justfile
-  RELEASE_NAME: MY_PROJECT
-  BINARIES: MY_PROJECT
+  RELEASE_NAME: code-blancket
+  BINARIES: code-blancket
   TAG: ${{ inputs.tag }}
 jobs:
   build-macos:

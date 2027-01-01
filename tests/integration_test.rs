@@ -1,1 +1,83 @@
+//! Runs the binary on one report of each format.
 
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::{env, fs};
+
+use code_blancket::{Counter, Format};
+
+/// Runs the binary in `tests/fixtures`, which has its own `code-blancket.toml`.
+fn run(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_code-blancket"))
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn stdout(args: &[&str]) -> String {
+    let output = run(args);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+const ALL: [&str; 4] = ["web.info", "cobertura.xml", "jacoco.xml", "slipcover.json"];
+
+#[test]
+fn test_merge_mixed_formats_unifies_paths() {
+    let merged = stdout(&[&["merge"], ALL.as_slice()].concat());
+    let report = Format::Lcov.parse(&merged).unwrap();
+
+    let paths: Vec<_> = report.files.keys().map(String::as_str).collect();
+    assert_eq!(
+        paths,
+        ["app/util.py", "java/src/com/acme/Foo.java", "web/main.js"]
+    );
+
+    // Cobertura covers line 2 and Slipcover line 3; line 4 is missed by both.
+    let util = report.files["app/util.py"].summary();
+    assert_eq!(
+        util.lines,
+        Counter {
+            covered: 3,
+            total: 4
+        }
+    );
+}
+
+#[test]
+fn test_merge_ignores_wrong_lcov_totals() {
+    let merged = stdout(&["merge", "web.info"]);
+    assert!(merged.contains("LF:3\nLH:2\n"), "{merged}");
+}
+
+#[test]
+fn test_convert_keeps_totals() {
+    let output = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("converted.xml");
+    let output = output.to_str().unwrap();
+    for input in ALL {
+        stdout(&["convert", "--to", "cobertura", "--output", output, input]);
+        assert!(fs::read_to_string(output).unwrap().starts_with("<?xml"));
+        assert_eq!(
+            stdout(&["summary", output]),
+            stdout(&["summary", input]),
+            "{input}"
+        );
+    }
+}
+
+#[test]
+fn test_invalid_report_fails_with_its_name() {
+    let output = run(&["merge", "web.info", "code-blancket.toml"]);
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    let message = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        message.starts_with("error: code-blancket.toml: "),
+        "{message}"
+    );
+}

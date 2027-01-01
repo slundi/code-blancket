@@ -2,32 +2,39 @@
 
 ## 1 Project setup
 
-- [ ] Change project name in `README.md`, `Cargo.toml`, `justfile`, `Dockerfile`, `.github/workflows/release.yaml`
+- [x] Change project name in `README.md`, `Cargo.toml`, `justfile`, `Dockerfile`, `.github/workflows/release.yaml`
 - [ ] Choose licence in `Cargo.toml` and keep the matching `LICENSE-*` at the root
-- [ ] Update `deny.toml` — adjust the `[licenses] allow` list to match your dependencies
-- [ ] Update `SECURITY.md` — fill in contact email / reporting instructions
-- [ ] Update `Cargo.toml` repository URL
+- [x] Update `deny.toml` — adjust the `[licenses] allow` list to match your dependencies
+- [x] Update `SECURITY.md` — fill in contact email / reporting instructions
+- [x] Update `Cargo.toml` repository URL
 - [ ] Set repository description and topics on Codeberg
-- [ ] Add 5 keywords and up to 5 categories in `Cargo.toml`
+- [x] Add 5 keywords and up to 5 categories in `Cargo.toml`
 - [ ] Set contributing rules in `CONTRIBUTING.md`
-- [ ] Select and add crates to `[dependencies]`
-- [ ] Write `AGENT.md` / `CLAUDE.md` to match the project vision
+- [x] Select and add crates to `[dependencies]`
+- [x] Write `AGENT.md` / `CLAUDE.md` to match the project vision
 - [ ] Enable Renovate Bot on Codeberg for automated dependency updates (`renovate.json` is ready)
 
 ## 2 CLI
 
-- [ ] Item 1
+- [x] `merge` / `convert` and `summary` commands
+- [x] Configuration file: strip and remap paths
+- [ ] Include / exclude files
 
 ## 3 Library
 
-- [ ] Item 1
+- [x] Intermediate representation and merge
+- [x] Path normalization
+- [x] Read LCOV, Cobertura, JaCoCo, Slipcover
+- [x] Write LCOV, Cobertura
+- [ ] Find the source directory of JaCoCo packages without a `remap` rule
+- [ ] Read `.coverage` with rusqlite: needs the sources to be parsed to find the missed lines
 
 ## 4 Benchmarks
 
-- [ ] Replace placeholder in `benches/bench.rs` with real benchmarks
+- [x] Replace placeholder in `benches/bench.rs` with real benchmarks
 - [ ] Run with `cargo bench`
 
 ## 5 Examples
 
-- [ ] Replace placeholder in `examples/basic.rs` with a real usage example
-- [ ] Run with `cargo run --example basic`
+- [x] Replace placeholder in `examples/basic.rs` with a real usage example
+- [x] Run with `cargo run --example basic`

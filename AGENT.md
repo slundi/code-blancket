@@ -1,19 +1,13 @@
-# Agent Context: MY_PROJECT
-
-<!--
-  Fill in the sections marked with TODO before using this file with an AI agent.
-  The more context you provide, the better the agent will perform.
--->
+# Agent Context: code-blancket
 
 ## Project Identity
 
-<!-- TODO: Replace this paragraph with a concise description of your project. -->
-
-**MY_PROJECT** is a cross-platform CLI tool written in Rust. <!-- one-sentence goal -->
+**code-blancket** is a cross-platform CLI tool written in Rust that merges and converts code
+coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
 
 - **Primary target**: Linux (x86_64, aarch64); Windows and macOS supported via CI
-- **Type**: <!-- CLI / library / CLI + library -->
-- **Crates.io**: <!-- published / internal only -->
+- **Type**: CLI + library
+- **Crates.io**: not published yet (`publish = false`)
 
 ---
 
@@ -114,10 +108,8 @@ Recipes that cross-compile enter the release shell (`nix develop .#release`) on 
 
 ### Error handling
 
-<!-- TODO: Choose one pattern and delete the others. -->
-
-- **`anyhow`** for binary/application errors (ergonomic, no custom types needed)
-- **`thiserror`** for library errors (typed, implementors can match on variants)
+- Library errors are variants of `Error` (`src/error.rs`), implemented with `std` only
+- The binary turns them into messages prefixed with the file name
 - Always use `?` to propagate; never silently discard errors with `let _ =`
 
 ### Dependencies
@@ -148,12 +140,18 @@ Recipes that cross-compile enter the release shell (`nix develop .#release`) on 
 ```
 src/
 ├── lib.rs           # re-exports only; no logic here
-├── config.rs        # configuration types and parsing
-├── error.rs         # custom error types (thiserror)
-└── <feature>/
-    ├── mod.rs       # public API for the feature
-    └── ...
+├── main.rs          # command line (bpaf)
+├── config.rs        # code-blancket.toml (toml-span)
+├── error.rs         # error type
+├── model.rs         # intermediate representation: Report, FileCoverage, merge, totals
+├── path.rs          # path normalization
+└── format/
+    ├── mod.rs       # Format / OutputFormat: detection and dispatch
+    ├── xml.rs       # helpers shared by the XML formats (quick-xml)
+    └── *.rs         # one module per format: parse() and, if supported, write()
 ```
+
+To add a format: create its module, then extend `Format` (and `OutputFormat`) in `format/mod.rs`.
 
 ### Tests
 
@@ -230,13 +228,7 @@ just release vX.Y.Z       # build, tag, publish (Codeberg, GitHub, Docker Hub)
 
 ## Knowledge Base
 
-<!--
-  Add project-specific references here as the project grows. Examples:
-
-  - **Architecture Decision Records**: docs/adr/
-  - **API documentation**: https://docs.rs/MY_PROJECT
-  - **Design doc**: docs/design.md
-  - **External API being wrapped**: link + key quirks
-  - **Known tricky areas**: e.g. "the parser in src/parser.rs is sensitive to
-    input order — see the comment at the top before modifying"
--->
+- Totals found in reports are never trusted: always compute them with `summary()`.
+- `LineBranches` keeps identified and counted branches apart. Do not merge them: inventing
+  identities for counts overestimates coverage and makes the result depend on the merge order.
+- Options, path rules and limits of each format: `docs/CLI.md`
