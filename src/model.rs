@@ -1,6 +1,7 @@
 //! Format-independent intermediate representation of a coverage report.
 
 use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 use std::ops::AddAssign;
 
 /// Coverage of a set of source files, indexed by path.
@@ -13,7 +14,13 @@ pub struct Report {
 impl Report {
     /// Adds the coverage of a file, merging it with what is already known about this path.
     pub fn add_file(&mut self, path: impl Into<String>, coverage: FileCoverage) {
-        self.files.entry(path.into()).or_default().merge(coverage);
+        match self.files.entry(path.into()) {
+            // Merging into an empty entry would rebuild every map, which is slow on large reports.
+            Entry::Vacant(entry) => {
+                entry.insert(coverage);
+            }
+            Entry::Occupied(mut entry) => entry.get_mut().merge(coverage),
+        }
     }
 
     /// Merges another report into this one. The order of merges does not change the result.
