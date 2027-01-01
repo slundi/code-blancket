@@ -41,6 +41,21 @@ Use `coverage lcov`, `coverage xml` or `coverage json` first.
 - Functions are matched by name. Tools name them differently, so a file covered by reports of
   different formats may have its functions counted twice.
 
+## Several outputs
+
+Run the command once per output, always from the original reports:
+
+```sh
+code-blancket merge -o merged.info reports/*
+code-blancket merge --to cobertura -o cobertura.xml reports/*
+code-blancket summary --to markdown -o coverage.md reports/*
+```
+
+Do not make the other outputs from `merged.info`: its branches may have invented numbers, as
+explained in [Merge rules](#merge-rules). Put the paths and the patterns in `code-blancket.toml`
+rather than repeating them, and write the outputs outside of `reports/`, otherwise the next run reads
+them too.
+
 ## Paths
 
 Paths are rewritten in this order:

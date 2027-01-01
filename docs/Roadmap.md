@@ -20,6 +20,8 @@
 - [x] Configuration file: strip and remap paths
 - [x] Include / exclude files
 - [x] Totals of each file in `summary`, as text, Markdown or JSON
+- [ ] Several outputs in one run, such as `-o lcov=merged.info -o markdown=coverage.md`: only if
+      parsing the reports several times is too slow, or with an HTML output
 
 ## 3 Library
 
