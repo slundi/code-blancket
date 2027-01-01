@@ -3,7 +3,7 @@
 ## 1 Project setup
 
 - [x] Change project name in `README.md`, `Cargo.toml`, `justfile`, `Dockerfile`, `.github/workflows/release.yaml`
-- [ ] Choose licence in `Cargo.toml` and keep the matching `LICENSE-*` at the root
+- [x] Choose licence in `Cargo.toml` and keep the matching `LICENSE-*` at the root
 - [x] Update `deny.toml` — adjust the `[licenses] allow` list to match your dependencies
 - [x] Update `SECURITY.md` — fill in contact email / reporting instructions
 - [x] Update `Cargo.toml` repository URL

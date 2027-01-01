@@ -5,7 +5,7 @@ authors = ["Sébastien LUNDI"]
 categories = ["command-line-utilities", "development-tools::testing"]
 edition = "2024" # requires Rust >= 1.85 (stable as of Feb 2025)
 keywords = ["cobertura", "coverage", "jacoco", "lcov", "slipcover"]
-license = "Apache-2.0"
+license = "Apache-2.0 OR MIT"
 publish = false # set to true once the crate is ready for crates.io
 readme = "README.md"
 repository = "https://codeberg.org/slundi/code-blancket"
