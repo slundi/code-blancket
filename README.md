@@ -7,11 +7,12 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg)](#license)
 
-Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
+Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover, Go).
 
 ## Table of Contents
 
 - [Features](#features)
+- [Supported languages](#supported-languages)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Contributing](#contributing)
@@ -20,13 +21,35 @@ Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
 
 ## Features
 
-- Reads LCOV, Cobertura, JaCoCo and Slipcover reports (and the JSON of coverage.py), detecting the format
+- Reads LCOV, Cobertura, JaCoCo and Slipcover reports, the JSON of coverage.py and Go cover profiles,
+  detecting the format
 - Writes LCOV and Cobertura
 - Merges reports of different formats and languages into one
 - Normalizes paths, so that a file has the same name whatever the tool or the machine
 - Includes or excludes files with glob patterns
 - Prints the totals of each file as text, Markdown or JSON
 - Computes totals from the detailed records instead of trusting the ones in the reports
+
+## Supported languages
+
+Any tool that writes one of the formats above works. For instance:
+
+| Language               | Tool                  | Report                                             |
+| ---------------------- | --------------------- | -------------------------------------------------- |
+| C, C++                 | gcovr                 | `gcovr --cobertura cobertura.xml`                  |
+| C, C++, Swift          | LLVM                  | `llvm-cov export -format=lcov`                     |
+| C# and other .NET      | Coverlet              | Cobertura or LCOV output format                    |
+| Dart, Flutter          | Flutter               | `flutter test --coverage`                          |
+| Go                     | go                    | `go test -coverprofile=cover.out ./...`            |
+| Java, Kotlin           | JaCoCo, Kover         | XML report                                         |
+| JavaScript, TypeScript | Jest, Vitest, nyc, c8 | `lcov` or `cobertura` reporter                     |
+| PHP                    | PHPUnit               | `phpunit --coverage-cobertura cobertura.xml`       |
+| Python                 | coverage.py           | `coverage lcov`, `coverage xml` or `coverage json` |
+| Python                 | Slipcover             | `slipcover --json --out slipcover.json`            |
+| Ruby                   | SimpleCov             | LCOV or Cobertura, with a formatter gem            |
+| Rust                   | cargo-llvm-cov        | `cargo llvm-cov --lcov --output-path lcov.info`    |
+
+Clover is not supported yet: with PHPUnit, use Cobertura instead.
 
 ## Installation
 

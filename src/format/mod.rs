@@ -1,6 +1,7 @@
 //! Supported report formats.
 
 mod cobertura;
+mod go;
 mod jacoco;
 mod lcov;
 mod slipcover;
@@ -23,6 +24,8 @@ pub enum Format {
     Jacoco,
     /// Slipcover JSON, and coverage.py JSON which has the same structure.
     Slipcover,
+    /// Go cover profile (`go test -coverprofile`).
+    Go,
 }
 
 impl Format {
@@ -34,6 +37,7 @@ impl Format {
             Self::Cobertura => "cobertura",
             Self::Jacoco => "jacoco",
             Self::Slipcover => "slipcover",
+            Self::Go => "go",
         }
     }
 
@@ -52,6 +56,8 @@ impl Format {
             Some(Self::Slipcover)
         } else if start.starts_with('<') {
             xml::detect(input)
+        } else if start.starts_with("mode:") {
+            Some(Self::Go)
         } else {
             input
                 .lines()
@@ -69,6 +75,7 @@ impl Format {
             Self::Cobertura => cobertura::parse(input),
             Self::Jacoco => jacoco::parse(input),
             Self::Slipcover => slipcover::parse(input),
+            Self::Go => go::parse(input),
         }
     }
 
@@ -94,10 +101,16 @@ impl FromStr for Format {
     type Err = Error;
 
     fn from_str(name: &str) -> Result<Self, Error> {
-        [Self::Lcov, Self::Cobertura, Self::Jacoco, Self::Slipcover]
-            .into_iter()
-            .find(|format| format.name() == name)
-            .ok_or_else(|| Error::UnknownFormat(name.to_owned()))
+        [
+            Self::Lcov,
+            Self::Cobertura,
+            Self::Jacoco,
+            Self::Slipcover,
+            Self::Go,
+        ]
+        .into_iter()
+        .find(|format| format.name() == name)
+        .ok_or_else(|| Error::UnknownFormat(name.to_owned()))
     }
 }
 
@@ -167,6 +180,7 @@ mod tests {
             ),
             ("<!DOCTYPE report><report name=\"x\">", Format::Jacoco),
             (" {\"files\": {}}", Format::Slipcover),
+            ("mode: atomic\n", Format::Go),
         ] {
             assert_eq!(Format::detect(input), Ok(expected), "{input}");
         }
@@ -201,6 +215,7 @@ mod tests {
     #[test]
     fn test_from_str_accepts_names_only() {
         assert_eq!("jacoco".parse(), Ok(Format::Jacoco));
+        assert_eq!("go".parse(), Ok(Format::Go));
         assert_eq!("cobertura".parse(), Ok(OutputFormat::Cobertura));
         assert!("clover".parse::<Format>().is_err());
         assert!("jacoco".parse::<OutputFormat>().is_err());

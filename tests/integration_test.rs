@@ -158,3 +158,19 @@ fn test_summary_writes_output_file() {
     assert_eq!(stdout(&[&args[..], &["-o", output]].concat()), "");
     assert_eq!(fs::read_to_string(output).unwrap(), stdout(&args));
 }
+
+#[test]
+fn test_go_profile_is_detected_and_stripped_of_its_module() {
+    let config = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("go.toml");
+    fs::write(&config, "[paths]\nstrip = ['example.com/app']\n").unwrap();
+    let merged = stdout(&["merge", "-c", config.to_str().unwrap(), "cover.out"]);
+    let report = Format::Lcov.parse(&merged).unwrap();
+    // Lines 5 and 6 are the body of an `if` that was not executed.
+    assert_eq!(
+        report.files["calc/calc.go"].summary().lines,
+        Counter {
+            covered: 3,
+            total: 5
+        }
+    );
+}

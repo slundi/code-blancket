@@ -51,7 +51,7 @@ fn input() -> impl Parser<Input> {
         .optional();
     let from = long("from")
         .short('f')
-        .help("Format of the inputs: lcov, cobertura, jacoco or slipcover [default: detected]")
+        .help("Format of the inputs: lcov, cobertura, jacoco, slipcover or go [default: detected]")
         .argument::<Format>("FORMAT")
         .optional();
     let include = pattern(

@@ -27,9 +27,22 @@
 | `cobertura` | yes  | yes   | `timestamp` is written as 0 to keep the output reproducible               |
 | `jacoco`    | yes  | no    | No execution count: covered lines have 1 hit                              |
 | `slipcover` | yes  | no    | No execution count: covered lines have 1 hit. Also reads coverage.py JSON |
+| `go`        | yes  | no    | Lines only, see [Go](#go)                                                 |
 
 `.coverage` databases are not supported: they only store the executed lines, not the missed ones.
 Use `coverage lcov`, `coverage xml` or `coverage json` first.
+
+### Go
+
+- Go counts blocks of statements, which are converted to lines: the percentage differs a little from
+  the one of `go tool cover`. Blank lines and comments inside a block count as lines.
+- A line shared by several blocks has the hits of the most executed one.
+- Paths start with the name of the module. Add it to `strip` to get the paths of the project:
+
+```toml
+[paths]
+strip = ["github.com/acme/app"]
+```
 
 ## Merge rules
 

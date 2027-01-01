@@ -3,7 +3,7 @@
 ## Project Identity
 
 **code-blancket** is a cross-platform CLI tool written in Rust that merges and converts code
-coverage reports (LCOV, Cobertura, JaCoCo, Slipcover).
+coverage reports (LCOV, Cobertura, JaCoCo, Slipcover, Go).
 
 - **Primary target**: Linux (x86_64, aarch64); Windows and macOS supported via CI
 - **Type**: CLI + library

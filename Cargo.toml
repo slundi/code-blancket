@@ -9,7 +9,7 @@ license = "Apache-2.0 OR MIT"
 publish = false # set to true once the crate is ready for crates.io
 readme = "README.md"
 repository = "https://codeberg.org/slundi/code-blancket"
-description = "Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover)"
+description = "Merge and convert code coverage reports (LCOV, Cobertura, JaCoCo, Slipcover, Go)"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

@@ -27,7 +27,8 @@
 
 - [x] Intermediate representation and merge
 - [x] Path normalization
-- [x] Read LCOV, Cobertura, JaCoCo, Slipcover
+- [x] Read LCOV, Cobertura, JaCoCo, Slipcover, Go cover profiles
+- [ ] Read Clover XML (older PHPUnit, OpenClover): same root element as Cobertura, so detect it with care
 - [x] Write LCOV, Cobertura
 - [ ] Find the source directory of JaCoCo packages without a `remap` rule
 - [ ] Read `.coverage` with rusqlite: needs the sources to be parsed to find the missed lines
