@@ -1,0 +1,64 @@
+# Woodpecker CI — runs on push and pull_request events, plus a scheduled
+# dependency audit (cron / manual).
+# All commands delegate to the justfile so the same recipes work locally.
+#
+# LOCAL DEVELOPMENT (NixOS, no docker needed):
+#   nix develop        # enter the dev shell (all tools available)
+#   just ci-all        # run the full pipeline
+#   just audit         # run every dependency audit (uses the .#audit shell)
+#
+# COMMUNITY (container-based, same jobs):
+#   This file — Woodpecker runs each step in the nixos/nix image,
+#   which provides the identical tool set via `nix develop`.
+#
+# SCHEDULED AUDIT: add a cron job in the repository settings on Woodpecker
+# (e.g. "nightly", `@daily`). Cron and manual runs only run the `audit` step.
+# Steps run on code changes only; the scheduled audit has its own trigger.
+variables:
+  - &on-change
+    event: [push, pull_request]
+steps:
+  lint:
+    image: nixos/nix:latest
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+    commands:
+      - nix develop --command just fmt
+      - nix develop --command just lint
+    when: *on-change
+  test:
+    image: nixos/nix:latest
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+    commands:
+      - nix develop --command just test
+    when: *on-change
+  security:
+    image: nixos/nix:latest
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+    commands:
+      - nix develop --command just scan-secrets
+      - nix develop --command just health-check
+      - nix develop --command just audit-lock
+    when: *on-change
+  coverage:
+    image: nixos/nix:latest
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+    commands:
+      - git fetch --depth=1 origin ${CI_REPO_DEFAULT_BRANCH:-master}
+      - nix develop --command just coverage-check ${CI_REPO_DEFAULT_BRANCH:-master}
+    depends_on: [test]
+    when: *on-change
+  # Slow (builds the package, downloads the NVD database): scheduled only.
+  audit:
+    image: nixos/nix:latest
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes"
+    commands:
+      - nix develop .#audit --command just audit
+    when:
+      event: [cron, manual]
+when:
+  event: [push, pull_request, cron, manual]
